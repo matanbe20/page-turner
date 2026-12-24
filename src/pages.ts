@@ -135,7 +135,7 @@ class Flow {
         const candidate = renderPiece(block, id, from, to);
         piece.replaceWith(candidate);
         piece = candidate;
-        return this.fits() && piece.getBoundingClientRect().height <= maxHeight + 0.5;
+        return this.fits() && piece.clientHeight <= maxHeight + 0.5;
       };
       const line = this.lineHeight;
       let cuts = starts.filter((s) => s > from);
@@ -144,11 +144,12 @@ class Flow {
       // Avoid leaving a single line of a paragraph alone on either page.
       if (best >= 0 && this.hasText) {
         attempt(cuts[best]);
-        const lines = Math.round(piece.getBoundingClientRect().height / line);
+        // clientHeight leaves out the half-line gap around quotations.
+        const lines = Math.round(piece.clientHeight / line);
         const rest = renderPiece(block, id, cuts[best], end);
         piece.replaceWith(rest);
         piece = rest;
-        const restLines = Math.round(rest.getBoundingClientRect().height / line);
+        const restLines = Math.round(rest.clientHeight / line);
         if (restLines === 1 && lines >= 3) {
           best = lastWhere(best, (i) => attempt(cuts[i], (lines - 1) * line));
         } else if ((lines === 1 || restLines === 1) && this.flow.childElementCount > 1) {
