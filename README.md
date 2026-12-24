@@ -2,7 +2,7 @@
 
 A novel served as a realistic book with pages you can turn. Static site, no backend.
 
-**No spoilers here.** The story plan lives in `story/SPOILERS.md`. Do not open it before reading the book.
+The chapters are placeholder text for now, so that the reader can be built and tested before the novel is written.
 
 ## Run
 
@@ -45,7 +45,9 @@ npm run build
 npm run preview
 ```
 
-The site is written to `dist/`. Upload that folder to any static host (GitHub Pages, Netlify, Cloudflare Pages, an ordinary web server). It uses relative URLs, so a sub-folder works too. It has to be served over HTTP; opening `index.html` from disk does not work.
+Every push to `main` is published to GitHub Pages by `.github/workflows/deploy.yml`.
+
+To host it elsewhere: the site is written to `dist/`. Upload that folder to any static host (GitHub Pages, Netlify, Cloudflare Pages, an ordinary web server). It uses relative URLs, so a sub-folder works too. It has to be served over HTTP; opening `index.html` from disk does not work.
 
 ## Test
 
