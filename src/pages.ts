@@ -191,7 +191,9 @@ function chapterPages(host: HTMLElement, index: number): Page[] {
   chapter.blocks.forEach((block, i) => {
     const id = `${index}:${i}`;
     if (block.kind === 'break') {
-      flow.addWhole(h('div', 'b-break', { role: 'separator' }), block.start);
+      // A page that opens with a break is remembered by the words after it, because
+      // at another text size the break itself may sit at the foot of the page before.
+      flow.addWhole(h('div', 'b-break', { role: 'separator' }), block.start + 1);
     } else if (block.kind === 'heading') {
       flow.addWhole(renderPiece(block, id, 0, block.text.length), block.start);
     } else {

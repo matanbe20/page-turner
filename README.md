@@ -2,7 +2,7 @@
 
 A novel served as a realistic book with pages you can turn. Static site, no backend.
 
-The chapters are placeholder text for now, so that the reader can be built and tested before the novel is written.
+The book is *The Slow Way Home*, a short time travel thriller in twelve chapters.
 
 ## Run
 

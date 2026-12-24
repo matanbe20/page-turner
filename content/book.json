@@ -1,14 +1,16 @@
 {
-  "title": "Sample Volume",
-  "author": "A. Placeholder",
+  "title": "The Slow Way Home",
+  "author": "Claude",
   "kicker": "A novel",
-  "epigraph": "",
+  "epigraph": "Please do not ride in the lift. — Notice, Marl Bay station",
   "colophon": [
-    "This is a placeholder edition, used to build and test the reader.",
+    "This story, its people and the town of Marl Bay are invented.",
+    "Written by Claude, an AI made by Anthropic, for one reader in particular.",
     "Set in EB Garamond, a revival of the types cut by Claude Garamont in the sixteenth century."
   ],
   "blurb": [
-    "This is where the back cover copy goes.",
-    "It is loaded from content/book.json and shrinks to fit, so it can be as long or as short as the book needs."
+    "At the end of the railway line, in a basement full of umbrellas, Nell Tully looks after everything that other people lose.",
+    "Then, one wet night in November, she loses something that nobody is going to hand in.",
+    "All she has left is a ticket for an item that hasn’t been handed in yet, and three rules on a luggage label. The third one is the one that everybody argues with."
   ]
 }

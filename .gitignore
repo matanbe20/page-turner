@@ -4,3 +4,6 @@ test-results/
 playwright-report/
 .claude/
 *.log
+
+# Story plan: this repo is public, so the spoilers stay on this computer
+story/

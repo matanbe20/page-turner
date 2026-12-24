@@ -492,6 +492,11 @@ button {
   color: color-mix(in srgb, var(--ink) 82%, var(--signal));
 }
 
+/* A short opening paragraph leaves the next one beside the large letter, where an indent looks like a mistake. */
+.opening + .b-p + .b-p {
+  text-indent: 0;
+}
+
 /* ---- Contents --------------------------------------------------------------- */
 
 .contents-title {
