@@ -1,0 +1,20 @@
+{
+  "name": "page-turner",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "playwright test --trace off",
+    "words": "node scripts/words.mjs"
+  },
+  "devDependencies": {
+    "@fontsource/eb-garamond": "^5.3.1",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

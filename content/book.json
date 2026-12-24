@@ -1,0 +1,14 @@
+{
+  "title": "Sample Volume",
+  "author": "A. Placeholder",
+  "kicker": "A novel",
+  "epigraph": "",
+  "colophon": [
+    "This is a placeholder edition, used to build and test the reader.",
+    "Set in EB Garamond, a revival of the types cut by Claude Garamont in the sixteenth century."
+  ],
+  "blurb": [
+    "This is where the back cover copy goes.",
+    "It is loaded from content/book.json and shrinks to fit, so it can be as long or as short as the book needs."
+  ]
+}
