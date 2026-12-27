@@ -1,14 +1,15 @@
 import { expect } from '@playwright/test';
-import { open, readSource, test } from './helpers';
+import { open, readSource, test, type Lang } from './helpers';
 
-const source = readSource();
+const editions = (['en', 'he'] as Lang[]).flatMap((lang) => [0, 1, 2, 3, 4].map((size) => ({ lang, size })));
 
-for (let size = 0; size < 5; size++) {
-  test(`text size ${size}: complete text, no overflow`, async ({ page }) => {
+for (const { lang, size } of editions) {
+  const source = readSource(lang);
+  test(`${lang}, text size ${size}: complete text, no overflow`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript((value) => {
-      localStorage.setItem('page-turner:v1', JSON.stringify({ size: value }));
-    }, size);
+      localStorage.setItem('page-turner:v1', JSON.stringify(value));
+    }, { lang, size });
     await open(page);
 
     const result = await page.evaluate(() => {

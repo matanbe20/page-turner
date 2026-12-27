@@ -2,10 +2,14 @@ import '@fontsource/eb-garamond/400.css';
 import '@fontsource/eb-garamond/400-italic.css';
 import '@fontsource/eb-garamond/600.css';
 import '@fontsource/eb-garamond/600-italic.css';
+import '@fontsource/frank-ruhl-libre/400.css';
+import '@fontsource/frank-ruhl-libre/500.css';
+import '@fontsource/frank-ruhl-libre/700.css';
 import './style.css';
-import { book, chapters } from './content';
+import { book, chapters, EDITIONS, samePlace, strings, useLanguage } from './content';
 import { Controls } from './controls';
 import { BookView } from './flip';
+import { otherLang, STRINGS, type Lang } from './i18n';
 import { attachInput } from './input';
 import { computeLayout, TEXT_SCALES, type Layout } from './layout';
 import { comparePositions, paginate, SECTION, type Pagination } from './pages';
@@ -18,6 +22,7 @@ const live = document.querySelector<HTMLElement>('#live')!;
 
 const settings = loadSettings();
 settings.size = Math.max(0, Math.min(settings.size, TEXT_SCALES.length - 1));
+useLanguage(settings.lang);
 
 let layout: Layout;
 let pagination: Pagination = { pages: [], total: 0 };
@@ -64,14 +69,14 @@ function describe(announce: boolean): void {
   const chapter = chapters[position[0]];
   let place: string;
   if (numbers.length) {
-    place = `${numbers.join('–')} of ${pagination.total}`;
+    place = strings.pageOf(numbers.join('–'), pagination.total);
   } else {
     const names: Partial<Record<string, string>> = {
-      cover: 'Cover',
-      title: 'Title page',
-      colophon: 'Title page',
-      contents: 'Contents',
-      back: 'Back cover',
+      cover: strings.cover,
+      title: strings.titlePage,
+      colophon: strings.titlePage,
+      contents: strings.contents,
+      back: strings.backCover,
     };
     place = pages.map((page) => names[page.kind]).filter(Boolean).pop() ?? '';
   }
@@ -84,7 +89,7 @@ function describe(announce: boolean): void {
     view: view.current,
     lastView: view.lastView,
   });
-  if (announce) live.textContent = chapter ? `${chapter.title}, page ${place}` : place;
+  if (announce) live.textContent = chapter ? strings.spoken(chapter.title, place) : place;
 }
 
 function setSize(size: number): void {
@@ -100,6 +105,42 @@ function applyTheme(): void {
   document
     .querySelector('meta[name="theme-color"]')!
     .setAttribute('content', settings.theme === 'night' ? '#101514' : '#a9b3ae');
+}
+
+function applyLanguage(): void {
+  root.lang = settings.lang;
+  root.dir = strings.dir;
+  document.title = book.title;
+  stage.setAttribute('aria-label', strings.book);
+}
+
+/** Text must be measured in the real font. Asking for the actual text loads exactly the character sets it uses. */
+async function loadFonts(lang: Lang): Promise<void> {
+  const { book, chapters } = EDITIONS[lang];
+  const sample = [
+    ...new Set(JSON.stringify(book) + chapters.map((c) => c.title + c.blocks.map((b) => b.text).join('')).join('')),
+  ].join('');
+  await Promise.all(STRINGS[lang].fonts.map((font) => document.fonts.load(font, sample).catch(() => [])));
+}
+
+/** Where the reader was before the last change of language, so that changing back returns exactly there. */
+let before: { position: Position; became: Position } | undefined;
+
+async function toggleLanguage(): Promise<void> {
+  const from = settings.lang;
+  const to = otherLang(from);
+  await loadFonts(to);
+  if (settings.lang !== from) return;
+  const { position } = settings;
+  const became = before?.became === position ? before.position : samePlace(position, from, to);
+  before = { position, became };
+  settings.position = became;
+  settings.lang = to;
+  saveSettings(settings);
+  useLanguage(to);
+  applyLanguage();
+  controls.translate();
+  rebuild();
 }
 
 const actions = {
@@ -124,13 +165,14 @@ const actions = {
     describe(false);
   },
   toggleChapters: () => controls.toggleChapters(),
+  toggleLanguage: () => void toggleLanguage(),
 };
 export type Actions = typeof actions;
 
 const controls = new Controls(document.querySelector<HTMLElement>('#toolbar')!, actions);
 
 async function start(): Promise<void> {
-  document.title = book.title;
+  applyLanguage();
   applyTheme();
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   view.reducedMotion = motion.matches;
@@ -139,16 +181,12 @@ async function start(): Promise<void> {
     view.reducedMotion = motion.matches;
   });
 
-  // Text must be measured in the real font. Asking for the actual text loads
-  // exactly the character sets that the book uses.
-  const sample = [
-    ...new Set(JSON.stringify(book) + chapters.map((c) => c.title + c.blocks.map((b) => b.text).join('')).join('')),
-  ].join('');
-  await Promise.all(
-    ['400', 'italic 400', '600', 'italic 600'].map((style) =>
-      document.fonts.load(`${style} 20px "EB Garamond"`, sample).catch(() => []),
-    ),
-  );
+  // A change of language while the fonts load is caught by loading them again.
+  let loaded: Lang;
+  do {
+    loaded = settings.lang;
+    await loadFonts(loaded);
+  } while (loaded !== settings.lang);
 
   rebuild();
   attachInput(stage, view, () => layout, actions);

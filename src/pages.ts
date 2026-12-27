@@ -1,5 +1,5 @@
 import { emblem } from './art';
-import { book, chapterLabel, chapters, type Block } from './content';
+import { book, chapters, strings, type Block } from './content';
 import { h } from './dom';
 import type { Layout } from './layout';
 import type { Position } from './store';
@@ -183,7 +183,7 @@ function chapterPages(host: HTMLElement, index: number): Page[] {
       'header',
       'opening',
       {},
-      h('p', 'opening-label', {}, chapterLabel(index)),
+      h('p', 'opening-label', {}, strings.chapter(index)),
       h('h2', 'opening-title', { 'data-chapter-title': String(index) }, chapter.title),
     ),
     0,
@@ -205,7 +205,7 @@ function chapterPages(host: HTMLElement, index: number): Page[] {
 
 function contentsPages(host: HTMLElement): Page[] {
   const flow = new Flow(host, 'contents', SECTION.contents);
-  flow.addWhole(h('h2', 'contents-title', {}, 'Contents'), 0);
+  flow.addWhole(h('h2', 'contents-title', {}, strings.contents), 0);
   chapters.forEach((chapter, i) => {
     flow.addWhole(
       h(

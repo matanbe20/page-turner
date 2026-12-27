@@ -12,10 +12,15 @@ export function attachInput(
   layout: () => Layout,
   actions: Actions,
 ): void {
-  /** Pointer position relative to the spine (or to the left edge of a single page). */
+  const isRtl = () => document.documentElement.dir === 'rtl';
+
+  /** Horizontal pointer position, growing in the reading direction of the book. */
+  const across = (event: MouseEvent) => (isRtl() ? -event.clientX : event.clientX);
+
+  /** Pointer position relative to the spine (or to the inner edge of a single page). */
   const local = (event: MouseEvent) => {
-    const box = view.el.getBoundingClientRect();
-    return event.clientX - (box.left + layout().pageWidth);
+    const spine = view.el.getBoundingClientRect().left + layout().pageWidth;
+    return isRtl() ? spine - event.clientX : event.clientX - spine;
   };
 
   /** Which way a click at this point turns the page, if at all. */
@@ -46,13 +51,13 @@ export function attachInput(
     dragHandled = false;
     press = {
       id: event.pointerId,
-      x: event.clientX,
+      x: across(event),
       y: event.clientY,
       at: event.timeStamp,
       edge: edgeAt(event),
       start: local(event),
     };
-    lastX = event.clientX;
+    lastX = across(event);
     lastAt = event.timeStamp;
     speed = 0;
   });
@@ -71,7 +76,7 @@ export function attachInput(
       return;
     }
     if (event.pointerId !== press.id) return;
-    const dx = event.clientX - press.x;
+    const dx = across(event) - press.x;
     const dy = event.clientY - press.y;
     if (!dragging && !dragHandled && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(dy)) {
       if (event.pointerType === 'mouse' && !press.edge) return;
@@ -84,9 +89,9 @@ export function attachInput(
       view.drag(press.start + dx);
     }
     if (event.timeStamp > lastAt) {
-      const now = (event.clientX - lastX) / (event.timeStamp - lastAt);
+      const now = (across(event) - lastX) / (event.timeStamp - lastAt);
       speed = speed * 0.4 + now * 0.6;
-      lastX = event.clientX;
+      lastX = across(event);
       lastAt = event.timeStamp;
     }
   });
@@ -95,7 +100,7 @@ export function attachInput(
     if (!press || event.pointerId !== press.id) return;
     const { x, y, at, edge } = press;
     press = null;
-    const dx = event.clientX - x;
+    const dx = across(event) - x;
     if (dragging) {
       dragging = false;
       if (event.timeStamp - lastAt > 120) speed = 0;
@@ -132,10 +137,14 @@ export function attachInput(
     let action: (() => void) | undefined;
     switch (event.key) {
       case 'ArrowRight':
+        action = onSlider ? undefined : isRtl() ? actions.previous : actions.next;
+        break;
+      case 'ArrowLeft':
+        action = onSlider ? undefined : isRtl() ? actions.next : actions.previous;
+        break;
       case 'PageDown':
         action = onSlider ? undefined : actions.next;
         break;
-      case 'ArrowLeft':
       case 'PageUp':
         action = onSlider ? undefined : actions.previous;
         break;
@@ -169,6 +178,10 @@ export function attachInput(
       case 'c':
       case 'C':
         action = actions.toggleChapters;
+        break;
+      case 'l':
+      case 'L':
+        action = actions.toggleLanguage;
         break;
     }
     if (!action) return;

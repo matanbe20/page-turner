@@ -1,4 +1,7 @@
-import meta from '../content/book.json';
+import enMeta from '../content/book.json';
+import heMeta from '../content/he/book.json';
+import { STRINGS, type Lang, type Strings } from './i18n';
+import type { Position } from './store';
 
 export interface Run {
   text: string;
@@ -30,13 +33,18 @@ export interface BookMeta {
   blurb: string[];
 }
 
-export const book: BookMeta = meta;
+type Files = Record<string, string>;
 
-const files = import.meta.glob('/content/chapters/*.md', {
+const enFiles: Files = import.meta.glob('/content/chapters/*.md', {
   query: '?raw',
   import: 'default',
   eager: true,
-}) as Record<string, string>;
+});
+const heFiles: Files = import.meta.glob('/content/he/chapters/*.md', {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 /** Parses *emphasis*, **strong** (also with underscores) and \-escapes. */
 function parseInline(source: string): Run[] {
@@ -123,11 +131,44 @@ function parseChapter(source: string, index: number): Chapter {
   return { title, blocks, length: start };
 }
 
-export const chapters: Chapter[] = Object.keys(files)
-  .sort()
-  .map((path, i) => parseChapter(files[path], i));
+interface Edition {
+  book: BookMeta;
+  chapters: Chapter[];
+}
 
-const NUMERALS =
-  'One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen Twenty'.split(' ');
+const edition = (book: BookMeta, files: Files): Edition => ({
+  book,
+  chapters: Object.keys(files)
+    .sort()
+    .map((path, i) => parseChapter(files[path], i)),
+});
 
-export const chapterLabel = (index: number) => `Chapter ${NUMERALS[index] ?? index + 1}`;
+export const EDITIONS: Record<Lang, Edition> = {
+  en: edition(enMeta, enFiles),
+  he: edition(heMeta, heFiles),
+};
+
+/** The edition being read. These change together, through useLanguage(). */
+export let { book, chapters } = EDITIONS.en;
+export let strings: Strings = STRINGS.en;
+
+export function useLanguage(lang: Lang): void {
+  ({ book, chapters } = EDITIONS[lang]);
+  strings = STRINGS[lang];
+}
+
+/**
+ * The same place in another edition. Translations match paragraph for paragraph,
+ * so this finds the same paragraph, and the same share of the way through it.
+ */
+export function samePlace([section, offset]: Position, from: Lang, to: Lang): Position {
+  const source = EDITIONS[from].chapters[section]?.blocks;
+  const target = EDITIONS[to].chapters[section]?.blocks;
+  if (!source?.length || !target?.length) return [section, offset];
+  let index = 0;
+  while (index + 1 < source.length && source[index + 1].start <= offset) index++;
+  const { start, text } = source[index];
+  const match = target[Math.min(index, target.length - 1)];
+  const share = (offset - start) / (text.length + 1);
+  return [section, match.start + Math.floor(share * (match.text.length + 1))];
+}
